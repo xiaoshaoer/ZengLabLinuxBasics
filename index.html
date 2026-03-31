@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Linux命令大闯关 - 顺序/随机模式</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #eef2f7 0%, #d9e2ec 100%);
+            min-height: 100vh;
+            padding: 24px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .app-card {
+            max-width: 1100px;
+            width: 100%;
+            background: white;
+            border-radius: 48px 32px 48px 32px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+        .hero {
+            background: #1e2f3e;
+            padding: 28px 32px;
+            color: white;
+        }
+        .hero h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .hero h1 span {
+            background: #f4c542;
+            font-size: 1.5rem;
+            padding: 0 12px;
+            border-radius: 60px;
+            color: #1e2f3e;
+        }
+        .hero p {
+            margin-top: 12px;
+            opacity: 0.8;
+            font-size: 0.95rem;
+        }
+        .content {
+            padding: 28px 32px 36px;
+            background: #ffffff;
+        }
+        .login-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 10px 30px;
+        }
+        .login-panel h2 {
+            color: #1e2f3e;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .input-group {
+            width: 100%;
+            max-width: 320px;
+            margin-bottom: 24px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 1rem;
+            border: 2px solid #cfdfed;
+            border-radius: 60px;
+            outline: none;
+            transition: 0.2s;
+            background: #fefefe;
+        }
+        .input-group input:focus {
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44,125,160,0.2);
+        }
+        .btn {
+            background: #2c7da0;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .btn-primary {
+            background: #2c7da0;
+        }
+        .btn-primary:hover {
+            background: #1f5e7a;
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #2c7da0;
+            color: #2c7da0;
+            box-shadow: none;
+        }
+        .btn-outline:hover {
+            background: #eef4fc;
+        }
+        .btn-secondary {
+            background: #e9c46a;
+            color: #2d3e50;
+        }
+        .btn-secondary:hover {
+            background: #e2b93b;
+        }
+        .flex-btns {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 16px 0;
+        }
+        .mode-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+            background: #f1f6fa;
+            padding: 12px 18px;
+            border-radius: 60px;
+        }
+        .mode-buttons span {
+            font-weight: 600;
+            color: #1f5068;
+            margin-right: 8px;
+        }
+        .mode-btn {
+            background: #e2edf5;
+            border: none;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .mode-btn.active {
+            background: #2c7da0;
+            color: white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .exam-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px dashed #cfdfed;
+        }
+        .student-greeting {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1e2f3e;
+        }
+        .student-greeting small {
+            font-weight: normal;
+            font-size: 0.9rem;
+            color: #5e7e9a;
+        }
+        .questions-area {
+            margin: 20px 0 25px;
+            max-height: 60vh;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+        .question-card {
+            background: #f8fafd;
+            border-radius: 28px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+            border: 1px solid #e2edf5;
+            transition: 0.1s;
+        }
+        .q-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 18px;
+            color: #1f5068;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .q-num {
+            background: #2c7da0;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-left: 10px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: white;
+            padding: 10px 16px;
+            border-radius: 60px;
+            border: 1px solid #dce9f2;
+            transition: 0.1s;
+            cursor: pointer;
+        }
+        .option:hover {
+            background: #eef3fc;
+            border-color: #bdd8ec;
+        }
+        .option input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #2c7da0;
+        }
+        .option label {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #1f3b4a;
+            cursor: pointer;
+            flex: 1;
+        }
+        .result-panel {
+            background: #eef2f8;
+            border-radius: 28px;
+            padding: 20px 24px;
+            margin-top: 28px;
+        }
+        .score-box {
+            background: #2c7da0;
+            border-radius: 40px;
+            padding: 10px 20px;
+            display: inline-block;
+            color: white;
+            font-weight: bold;
+            margin-bottom: 18px;
+        }
+        .wrong-list {
+            margin-top: 16px;
+        }
+        .wrong-item {
+            background: white;
+            border-left: 8px solid #e9c46a;
+            padding: 14px 18px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .wrong-question {
+            font-weight: 700;
+            color: #c44536;
+        }
+        .wrong-detail {
+            font-size: 0.9rem;
+            color: #4a627a;
+            margin-top: 6px;
+        }
+        .empty-tip {
+            color: #6c8eaa;
+            font-style: italic;
+        }
+        hr {
+            margin: 16px 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, #cbdde9, transparent);
+        }
+        footer {
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 30px;
+            color: #8aa0b5;
+        }
+        .hide {
+            display: none;
+        }
+        @media (max-width: 650px) {
+            .content {
+                padding: 20px;
+            }
+            .question-card {
+                padding: 16px;
+            }
+            .option {
+                padding: 6px 12px;
+            }
+        }
+        button:active {
+            transform: scale(0.97);
+        }
+        .questions-area::-webkit-scrollbar {
+            width: 6px;
+        }
+        .questions-area::-webkit-scrollbar-track {
+            background: #e2edf5;
+            border-radius: 8px;
+        }
+        .questions-area::-webkit-scrollbar-thumb {
+            background: #2c7da0;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="app-card" id="appRoot">
+    <div class="hero">
+        <h1>
+            🐧 Linux 命令大闯关
+            <span>选择题</span>
+        </h1>
+        <p>基础命令 · 实用工具 · conda环境 · GPU监控 | 支持顺序/随机模式 | 边测边学，错题本自动记录</p>
+    </div>
+    <div class="content">
+        <!-- 登录区域 -->
+        <div id="loginPanel" class="login-panel">
+            <h2>✏️ 学员登录</h2>
+            <div class="input-group">
+                <input type="text" id="studentNameInput" placeholder="输入你的名字 / 昵称" autocomplete="off">
+            </div>
+            <button id="loginBtn" class="btn btn-primary">📖 开始学习测验</button>
+            <p style="margin-top: 20px; font-size: 0.8rem; color:#6f8eaa;">⭐ 包含40道最常用Linux命令选择题，涵盖文件管理、环境配置、系统监控等</p>
+        </div>
+
+        <!-- 考试区域（初始隐藏） -->
+        <div id="examPanel" class="hide">
+            <div class="exam-header">
+                <div class="student-greeting">
+                    👩‍💻 同学：<span id="studentNameDisplay"></span>
+                    <small> · Linux 挑战赛</small>
+                </div>
+                <button id="logoutBtn" class="btn-outline btn" style="padding: 6px 18px;">🚪 退出登录</button>
+            </div>
+            <!-- 模式切换区域 -->
+            <div class="mode-buttons">
+                <span>📌 题目顺序模式：</span>
+                <button id="orderModeBtn" class="mode-btn active">顺序模式</button>
+                <button id="randomModeBtn" class="mode-btn">随机打乱模式</button>
+                <span style="margin-left: 8px; font-size:0.75rem; color:#5e7e9a;">切换模式会清空当前答案</span>
+            </div>
+
+            <div id="questionsContainer" class="questions-area"></div>
+
+            <div class="flex-btns">
+                <button id="submitExamBtn" class="btn btn-primary">✅ 提交试卷 & 查看分数</button>
+                <button id="resetAnswersBtn" class="btn-outline btn">🔄 清空所有答案</button>
+            </div>
+
+            <div id="resultArea" class="result-panel hide">
+                <div class="score-box" id="scoreBox">得分: -- / --</div>
+                <h3 style="margin-bottom: 12px;">📌 错题本 (错题记录)</h3>
+                <div id="wrongListContainer"></div>
+            </div>
+            <footer>💡 提示：可反复提交修改答案，错题本实时更新。未作答题目自动计为错误。</footer>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- 题库：40题 ----------
+    const BASE_QUESTIONS = [
+        { text: "以下哪个命令用于【列出当前目录的文件和子目录】？", options: [{letter:"A",text:"pwd"},{letter:"B",text:"cd"},{letter:"C",text:"ls"},{letter:"D",text:"mkdir"}], answerLetter: "C" },
+        { text: "想要【显示当前工作目录的完整路径】，应该使用哪个命令？", options: [{letter:"A",text:"ls -l"},{letter:"B",text:"pwd"},{letter:"C",text:"cd ~"},{letter:"D",text:"echo $PATH"}], answerLetter: "B" },
+        { text: "切换到目录 “/var/log” 的正确命令是？", options: [{letter:"A",text:"cd /var/log"},{letter:"B",text:"pwd /var/log"},{letter:"C",text:"ls /var/log"},{letter:"D",text:"mkdir /var/log"}], answerLetter: "A" },
+        { text: "在当前目录下创建一个名为 “linux_study” 的新目录，应使用？", options: [{letter:"A",text:"touch linux_study"},{letter:"B",text:"mkdir linux_study"},{letter:"C",text:"cd linux_study"},{letter:"D",text:"newdir linux_study"}], answerLetter: "B" },
+        { text: "ls 命令中，哪个参数可以【显示所有文件（包括隐藏文件，以 . 开头的文件）】？", options: [{letter:"A",text:"ls -l"},{letter:"B",text:"ls -a"},{letter:"C",text:"ls -h"},{letter:"D",text:"ls -R"}], answerLetter: "B" },
+        { text: "无论当前在哪个目录，想快速回到【当前用户的主目录（家目录）】，应该使用？", options: [{letter:"A",text:"cd /"},{letter:"B",text:"cd .."},{letter:"C",text:"cd ~"},{letter:"D",text:"cd ."}], answerLetter: "C" },
+        { text: "想要查看当前目录下【文件和目录的详细信息】（权限、大小、修改时间），应该使用？", options: [{letter:"A",text:"ls -l"},{letter:"B",text:"ls -a"},{letter:"C",text:"pwd -L"},{letter:"D",text:"mkdir -v"}], answerLetter: "A" },
+        { text: "创建多级目录（例如 “project/src/lib” 一次性创建所有父目录），需要用到 mkdir 的哪个参数？", options: [{letter:"A",text:"mkdir -p"},{letter:"B",text:"mkdir -m"},{letter:"C",text:"mkdir -v"},{letter:"D",text:"mkdir -r"}], answerLetter: "A" },
+        { text: "将文件 file.txt 复制到 /tmp/ 目录下并保持原名，正确的命令是？", options: [{letter:"A",text:"cp file.txt /tmp"},{letter:"B",text:"cp /tmp file.txt"},{letter:"C",text:"mv file.txt /tmp"},{letter:"D",text:"copy file.txt /tmp"}], answerLetter: "A" },
+        { text: "将目录 mydata/ 及其内部所有内容复制到 /backup/ 目录下，应使用？", options: [{letter:"A",text:"cp mydata /backup"},{letter:"B",text:"cp -r mydata /backup"},{letter:"C",text:"cp -a mydata /backup"},{letter:"D",text:"mv mydata /backup"}], answerLetter: "B" },
+        { text: "将文件 oldname.txt 重命名为 newname.txt，应使用？", options: [{letter:"A",text:"cp oldname.txt newname.txt"},{letter:"B",text:"rename oldname.txt newname.txt"},{letter:"C",text:"mv oldname.txt newname.txt"},{letter:"D",text:"rm oldname.txt newname.txt"}], answerLetter: "C" },
+        { text: "在NVIDIA GPU服务器上，查看GPU使用率、显存占用等实时状态的命令是？", options: [{letter:"A",text:"gpustat"},{letter:"B",text:"nvidia-smi"},{letter:"C",text:"cuda-smi"},{letter:"D",text:"gpu-monitor"}], answerLetter: "B" },
+        { text: "使用conda创建一个名为“tf2”的Python 3.9环境，正确的命令是？", options: [{letter:"A",text:"conda create -n tf2 python=3.9"},{letter:"B",text:"conda new tf2 python3.9"},{letter:"C",text:"conda env create tf2 python3.9"},{letter:"D",text:"conda init tf2 python=3.9"}], answerLetter: "A" },
+        { text: "激活已存在的conda环境“myenv”应该使用？", options: [{letter:"A",text:"conda start myenv"},{letter:"B",text:"conda active myenv"},{letter:"C",text:"conda activate myenv"},{letter:"D",text:"source myenv"}], answerLetter: "C" },
+        { text: "退出当前激活的conda环境的命令是？", options: [{letter:"A",text:"conda stop"},{letter:"B",text:"conda deactivate"},{letter:"C",text:"exit env"},{letter:"D",text:"conda logout"}], answerLetter: "B" },
+        { text: "查看系统内存使用情况的命令是？", options: [{letter:"A",text:"df -h"},{letter:"B",text:"free -h"},{letter:"C",text:"du -sh"},{letter:"D",text:"vmstat"}], answerLetter: "B" },
+        { text: "查看磁盘分区及已用空间（以人类可读方式）的命令是？", options: [{letter:"A",text:"du -sh"},{letter:"B",text:"df -h"},{letter:"C",text:"fdisk -l"},{letter:"D",text:"mount"}], answerLetter: "B" },
+        { text: "查看当前目录下每个子目录或文件占用磁盘空间大小的命令是？", options: [{letter:"A",text:"df -h"},{letter:"B",text:"du -sh *"},{letter:"C",text:"ls -lh"},{letter:"D",text:"free -g"}], answerLetter: "B" },
+        { text: "快速查看一个文本文件的前10行内容，使用？", options: [{letter:"A",text:"head file.txt"},{letter:"B",text:"tail file.txt"},{letter:"C",text:"cat file.txt"},{letter:"D",text:"less file.txt"}], answerLetter: "A" },
+        { text: "实时监控日志文件新追加的内容（如错误日志），通常使用？", options: [{letter:"A",text:"head -f log"},{letter:"B",text:"cat log"},{letter:"C",text:"tail -f log"},{letter:"D",text:"watch log"}], answerLetter: "C" },
+        { text: "在文本文件中搜索包含“error”的行，应使用？", options: [{letter:"A",text:"find error file.txt"},{letter:"B",text:"grep error file.txt"},{letter:"C",text:"search error file.txt"},{letter:"D",text:"locate error"}], answerLetter: "B" },
+        { text: "通过SSH远程登录服务器的命令格式通常是？", options: [{letter:"A",text:"ssh user@host"},{letter:"B",text:"telnet host"},{letter:"C",text:"login host"},{letter:"D",text:"remote user@host"}], answerLetter: "A" },
+        { text: "将本地文件 file.txt 通过 scp 上传到远程服务器 /home/user/ 目录下，正确的是？", options: [{letter:"A",text:"scp file.txt user@host:/home/user/"},{letter:"B",text:"scp user@host:file.txt /home/user/"},{letter:"C",text:"cp file.txt user@host:/home/user/"},{letter:"D",text:"rsync file.txt host"}], answerLetter: "A" },
+        { text: "下载网络文件（如从HTTP链接下载）的常用命令是？", options: [{letter:"A",text:"wget URL"},{letter:"B",text:"fetch URL"},{letter:"C",text:"curl -O URL"},{letter:"D",text:"A和C都正确"}], answerLetter: "D" },
+        { text: "将目录 mydata/ 打包成 mydata.tar.gz 的命令是？", options: [{letter:"A",text:"tar -czf mydata.tar.gz mydata/"},{letter:"B",text:"tar -xzf mydata.tar.gz"},{letter:"C",text:"gzip mydata/"},{letter:"D",text:"zip -r mydata.tar.gz mydata/"}], answerLetter: "A" },
+        { text: "解压 mydata.tar.gz 文件到当前目录的命令是？", options: [{letter:"A",text:"tar -xzf mydata.tar.gz"},{letter:"B",text:"tar -czf mydata.tar.gz"},{letter:"C",text:"gzip -d mydata.tar.gz"},{letter:"D",text:"unzip mydata.tar.gz"}], answerLetter: "A" },
+        { text: "在整个文件系统中查找名为 “nginx.conf” 的文件，应该用？", options: [{letter:"A",text:"find / -name nginx.conf"},{letter:"B",text:"locate nginx.conf"},{letter:"C",text:"grep nginx.conf /"},{letter:"D",text:"whereis nginx.conf"}], answerLetter: "A" },
+        { text: "快速查找系统中某个命令（如 ls）的二进制文件位置，使用？", options: [{letter:"A",text:"which ls"},{letter:"B",text:"whereis ls"},{letter:"C",text:"find / -name ls"},{letter:"D",text:"type ls"}], answerLetter: "A" },
+        { text: "Linux 命令行下最常用的文本编辑器（通常自带）是？", options: [{letter:"A",text:"vim"},{letter:"B",text:"nano"},{letter:"C",text:"emacs"},{letter:"D",text:"A和B都常见"}], answerLetter: "D" },
+        { text: "查看命令 ls 的详细帮助手册，应使用？", options: [{letter:"A",text:"ls --help"},{letter:"B",text:"man ls"},{letter:"C",text:"info ls"},{letter:"D",text:"help ls"}], answerLetter: "B" },
+        { text: "显示当前登录的用户名，使用？", options: [{letter:"A",text:"whoami"},{letter:"B",text:"who"},{letter:"C",text:"id"},{letter:"D",text:"user"}], answerLetter: "A" },
+        { text: "查看当前日期和时间，应使用？", options: [{letter:"A",text:"date"},{letter:"B",text:"cal"},{letter:"C",text:"time"},{letter:"D",text:"clock"}], answerLetter: "A" },
+        { text: "清除终端屏幕内容的命令是？", options: [{letter:"A",text:"clear"},{letter:"B",text:"cls"},{letter:"C",text:"reset"},{letter:"D",text:"Ctrl+L"}], answerLetter: "A" },
+        { text: "创建一个空文件或更新文件时间戳，使用？", options: [{letter:"A",text:"touch file"},{letter:"B",text:"echo > file"},{letter:"C",text:"cat > file"},{letter:"D",text:"newfile"}], answerLetter: "A" },
+        // 新增7道vim/nano/tail/cat相关题
+        { text: "在 vim 编辑器中，从命令模式进入【插入模式】的常用按键是？", options: [{letter:"A",text:"i"},{letter:"B",text:"a"},{letter:"C",text:"o"},{letter:"D",text:"以上都是"}], answerLetter: "D" },
+        { text: "在 vim 中，保存文件并退出的命令是？", options: [{letter:"A",text:":q"},{letter:"B",text:":w"},{letter:"C",text:":wq"},{letter:"D",text:":x"}], answerLetter: "C" },
+        { text: "在 nano 编辑器中，保存当前文件的快捷键是？", options: [{letter:"A",text:"Ctrl+S"},{letter:"B",text:"Ctrl+O"},{letter:"C",text:"Ctrl+X"},{letter:"D",text:"Ctrl+W"}], answerLetter: "B" },
+        { text: "使用 cat 命令查看文件 /etc/passwd 全部内容的正确写法是？", options: [{letter:"A",text:"cat < /etc/passwd"},{letter:"B",text:"cat /etc/passwd"},{letter:"C",text:"show /etc/passwd"},{letter:"D",text:"less /etc/passwd"}], answerLetter: "B" },
+        { text: "将 file1.txt 和 file2.txt 的内容合并后输出到 new.txt 的正确命令是？", options: [{letter:"A",text:"cat file1.txt file2.txt > new.txt"},{letter:"B",text:"cat file1.txt >> new.txt < file2.txt"},{letter:"C",text:"merge file1.txt file2.txt > new.txt"},{letter:"D",text:"cp file1.txt+file2.txt new.txt"}], answerLetter: "A" },
+        { text: "查看文件末尾 20 行内容的命令是？", options: [{letter:"A",text:"head -20 file"},{letter:"B",text:"tail -20 file"},{letter:"C",text:"cat -20 file"},{letter:"D",text:"more -20 file"}], answerLetter: "B" }
+    ];
+
+    // 确认最终数量40
+    console.log("最终题库数量:", BASE_QUESTIONS.length);
+
+    // 全局变量
+    let currentStudent = "";
+    let currentQuestions = [];      // 当前显示的题目数组（顺序或随机）
+    let currentMode = "order";      // "order" 或 "random"
+    let questionsRendered = false;
+
+    // DOM 元素
+    const loginPanel = document.getElementById('loginPanel');
+    const examPanel = document.getElementById('examPanel');
+    const studentNameInput = document.getElementById('studentNameInput');
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const studentNameDisplay = document.getElementById('studentNameDisplay');
+    const questionsContainer = document.getElementById('questionsContainer');
+    const submitExamBtn = document.getElementById('submitExamBtn');
+    const resetAnswersBtn = document.getElementById('resetAnswersBtn');
+    const resultArea = document.getElementById('resultArea');
+    const scoreBox = document.getElementById('scoreBox');
+    const wrongListContainer = document.getElementById('wrongListContainer');
+    const orderModeBtn = document.getElementById('orderModeBtn');
+    const randomModeBtn = document.getElementById('randomModeBtn');
+
+    // Fisher-Yates 洗牌算法
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // 根据当前模式刷新题目顺序
+    function refreshQuestionOrder() {
+        if (currentMode === "order") {
+            currentQuestions = [...BASE_QUESTIONS];
+        } else {
+            currentQuestions = shuffleArray([...BASE_QUESTIONS]);
+        }
+        // 重新渲染界面并清空答案和结果
+        renderQuestionsByCurrent();
+        clearAllRadios();
+        resetResultDisplay();
+    }
+
+    // 渲染当前 currentQuestions
+    function renderQuestionsByCurrent() {
+        if (!questionsContainer) return;
+        let html = '';
+        currentQuestions.forEach((q, idx) => {
+            const qNumber = idx + 1;
+            let optionsHtml = '';
+            q.options.forEach(opt => {
+                optionsHtml += `
+                    <div class="option" data-opt-letter="${opt.letter}">
+                        <input type="radio" name="q${idx}" value="${opt.letter}" id="q${idx}_${opt.letter}">
+                        <label for="q${idx}_${opt.letter}"><strong>${opt.letter}.</strong> ${escapeHtml(opt.text)}</label>
+                    </div>
+                `;
+            });
+            html += `
+                <div class="question-card" data-qidx="${idx}">
+                    <div class="q-title">
+                        <span class="q-num">${qNumber}</span>
+                        <span>${escapeHtml(q.text)}</span>
+                    </div>
+                    <div class="options">
+                        ${optionsHtml}
+                    </div>
+                </div>
+            `;
+        });
+        questionsContainer.innerHTML = html;
+        // 重新绑定选项点击事件
+        document.querySelectorAll('.option').forEach(optDiv => {
+            optDiv.addEventListener('click', (e) => {
+                const radio = optDiv.querySelector('input[type="radio"]');
+                if (radio && !radio.checked) {
+                    radio.checked = true;
+                }
+            });
+        });
+    }
+
+    function clearAllRadios() {
+        if (!questionsContainer) return;
+        const allRadios = questionsContainer.querySelectorAll('input[type="radio"]');
+        allRadios.forEach(radio => radio.checked = false);
+    }
+
+    function resetResultDisplay() {
+        resultArea.classList.add('hide');
+        scoreBox.innerText = "得分: -- / --";
+        wrongListContainer.innerHTML = '<div class="empty-tip">✨ 提交试卷后将显示错题与分数</div>';
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function getCurrentUserAnswers() {
+        const answers = [];
+        for (let i = 0; i < currentQuestions.length; i++) {
+            const selectedRadio = document.querySelector(`input[name="q${i}"]:checked`);
+            answers.push(selectedRadio ? selectedRadio.value : null);
+        }
+        return answers;
+    }
+
+    function computeScoreAndWrongs() {
+        const userAnswers = getCurrentUserAnswers();
+        let correctCount = 0;
+        const wrongItems = [];
+        for (let i = 0; i < currentQuestions.length; i++) {
+            const q = currentQuestions[i];
+            const correctLetter = q.answerLetter;
+            const selectedLetter = userAnswers[i];
+            const isCorrect = (selectedLetter !== null && selectedLetter === correctLetter);
+            if (isCorrect) {
+                correctCount++;
+            } else {
+                const correctOptionObj = q.options.find(opt => opt.letter === correctLetter);
+                const correctAnswerText = correctOptionObj ? `${correctOptionObj.letter}. ${correctOptionObj.text}` : correctLetter;
+                let userAnswerText = "未作答";
+                if (selectedLetter) {
+                    const userOpt = q.options.find(opt => opt.letter === selectedLetter);
+                    userAnswerText = userOpt ? `${userOpt.letter}. ${userOpt.text}` : selectedLetter;
+                }
+                wrongItems.push({
+                    questionText: q.text,
+                    userAnswer: userAnswerText,
+                    correctAnswer: correctAnswerText
+                });
+            }
+        }
+        const total = currentQuestions.length;
+        return { score: correctCount, total, wrongItems };
+    }
+
+    function updateResultDisplay() {
+        const { score, total, wrongItems } = computeScoreAndWrongs();
+        scoreBox.innerText = `🎯 得分: ${score} / ${total}  ( ${Math.round((score/total)*100)}分 )`;
+        if (wrongItems.length === 0) {
+            wrongListContainer.innerHTML = '<div class="empty-tip">🏆 太棒了！全对！Linux命令大师！</div>';
+        } else {
+            let wrongHtml = '';
+            wrongItems.forEach((item, idx) => {
+                wrongHtml += `
+                    <div class="wrong-item">
+                        <div class="wrong-question">❌ 错题 ${idx+1}：${escapeHtml(item.questionText)}</div>
+                        <div class="wrong-detail">📝 你的答案：${escapeHtml(item.userAnswer)}</div>
+                        <div class="wrong-detail">✅ 正确答案：${escapeHtml(item.correctAnswer)}</div>
+                    </div>
+                `;
+            });
+            wrongListContainer.innerHTML = wrongHtml;
+        }
+        resultArea.classList.remove('hide');
+    }
+
+    function resetExamState() {
+        clearAllRadios();
+        resetResultDisplay();
+    }
+
+    // 模式切换逻辑
+    function setMode(mode) {
+        if (currentMode === mode) return;
+        currentMode = mode;
+        // 更新按钮样式
+        if (mode === "order") {
+            orderModeBtn.classList.add("active");
+            randomModeBtn.classList.remove("active");
+        } else {
+            randomModeBtn.classList.add("active");
+            orderModeBtn.classList.remove("active");
+        }
+        // 刷新题目顺序（重置所有答案和结果）
+        refreshQuestionOrder();
+    }
+
+    function initExam(studentName) {
+        currentStudent = studentName;
+        studentNameDisplay.innerText = escapeHtml(currentStudent);
+        // 默认顺序模式
+        currentMode = "order";
+        orderModeBtn.classList.add("active");
+        randomModeBtn.classList.remove("active");
+        refreshQuestionOrder();  // 生成顺序题目并渲染
+        loginPanel.classList.add('hide');
+        examPanel.classList.remove('hide');
+        questionsRendered = true;
+    }
+
+    function logout() {
+        currentStudent = "";
+        studentNameInput.value = "";
+        loginPanel.classList.remove('hide');
+        examPanel.classList.add('hide');
+        resetResultDisplay();
+        if (questionsContainer) questionsContainer.innerHTML = '';
+        questionsRendered = false;
+        currentQuestions = [];
+    }
+
+    function handleSubmit() {
+        if (!questionsRendered || currentQuestions.length === 0) {
+            if (BASE_QUESTIONS.length) refreshQuestionOrder();
+        }
+        const userAnswers = getCurrentUserAnswers();
+        const unansweredIndexes = [];
+        userAnswers.forEach((ans, idx) => {
+            if (ans === null) unansweredIndexes.push(idx+1);
+        });
+        if (unansweredIndexes.length > 0) {
+            const tipMsg = `⚠️ 还有 ${unansweredIndexes.length} 道题未作答 (题号: ${unansweredIndexes.join(',')})，未答题目将自动视为错误。`;
+            const toast = document.createElement('div');
+            toast.innerText = tipMsg;
+            toast.style.position = 'fixed';
+            toast.style.bottom = '20px';
+            toast.style.left = '20px';
+            toast.style.right = '20px';
+            toast.style.backgroundColor = '#f4a261';
+            toast.style.color = '#2d3e50';
+            toast.style.padding = '10px 18px';
+            toast.style.borderRadius = '40px';
+            toast.style.fontSize = '0.85rem';
+            toast.style.fontWeight = '500';
+            toast.style.zIndex = '999';
+            toast.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)';
+            toast.style.textAlign = 'center';
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 500);
+            }, 2500);
+        }
+        updateResultDisplay();
+    }
+
+    function handleResetAnswers() {
+        if (!questionsRendered) return;
+        clearAllRadios();
+        resetResultDisplay();
+        const msgDiv = document.createElement('div');
+        msgDiv.innerText = '🧹 已清空所有答案，可重新选择后提交~';
+        msgDiv.style.position = 'fixed';
+        msgDiv.style.bottom = '20px';
+        msgDiv.style.left = '20px';
+        msgDiv.style.backgroundColor = '#2c7da0';
+        msgDiv.style.color = 'white';
+        msgDiv.style.padding = '8px 20px';
+        msgDiv.style.borderRadius = '40px';
+        msgDiv.style.fontSize = '0.8rem';
+        msgDiv.style.zIndex = '999';
+        document.body.appendChild(msgDiv);
+        setTimeout(() => msgDiv.remove(), 1500);
+    }
+
+    function handleLogin() {
+        let rawName = studentNameInput.value.trim();
+        if (rawName === "") {
+            alert("✨ 请输入你的姓名或昵称，再开始学习吧~");
+            return;
+        }
+        if (rawName.length > 20) rawName = rawName.slice(0,20);
+        initExam(rawName);
+    }
+
+    // 事件绑定
+    loginBtn.addEventListener('click', handleLogin);
+    logoutBtn.addEventListener('click', logout);
+    submitExamBtn.addEventListener('click', handleSubmit);
+    resetAnswersBtn.addEventListener('click', handleResetAnswers);
+    orderModeBtn.addEventListener('click', () => setMode("order"));
+    randomModeBtn.addEventListener('click', () => setMode("random"));
+    studentNameInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleLogin();
+    });
+
+    resetResultDisplay();
+</script>
+</body>
+</html>
